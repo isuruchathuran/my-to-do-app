@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Web App</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background-color: #121212;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      padding-top: 50px;
+    }
+    .todo-container {
+      max-width: 500px;
+      margin: auto;
+      background: #1f1f1f;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #2a2a2a;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .task-item span {
+      flex: 1;
+    }
+    .btn-custom {
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h3 class="text-center mb-4 text-info">📝 To-Do List</h3>
+
+    <ul id="taskList" class="list-unstyled"></ul>
+
+    <div class="text-center">
+      <button class="btn btn-primary btn-custom" data-bs-toggle="modal" data-bs-target="#taskModal">Add Task</button>
+    </div>
+  </div>
+
+  <!-- Modal for adding/editing task -->
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title">Task</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="taskInput" class="form-control" placeholder="Enter your task">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-success" id="saveTaskBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let editIndex = null;
+
+    const taskList = document.getElementById('taskList');
+    const taskInput = document.getElementById('taskInput');
+    const saveBtn = document.getElementById('saveTaskBtn');
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        taskList.innerHTML += `
+          <li class="task-item">
+            <span>${task}</span>
+            <div>
+              <button class="btn btn-sm btn-warning me-1" onclick="editTask(${index})">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteTask(${index})">🗑️</button>
+            </div>
+          </li>
+        `;
+      });
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    function editTask(index) {
+      editIndex = index;
+      taskInput.value = tasks[index];
+      const modal = new bootstrap.Modal(document.getElementById('taskModal'));
+      modal.show();
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const newTask = taskInput.value.trim();
+      if (newTask) {
+        if (editIndex !== null) {
+          tasks[editIndex] = newTask;
+          editIndex = null;
+        } else {
+          tasks.push(newTask);
+        }
+        taskInput.value = '';
+        renderTasks();
+        const modalEl = document.getElementById('taskModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+      }
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
